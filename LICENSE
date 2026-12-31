@@ -1,5 +1,5 @@
 AssetForge Source-Available Non-Commercial License
-Copyright (c) 2026 [YOUR NAME OR LEGAL ENTITY]. All rights reserved.
+Copyright (c) 2026 M. Kalyan Sai Prasad. All rights reserved.
 
 SOFTWARE: AssetForge (the "Software"), including all source code, WGSL shaders,
 procedural geometry/material kernels, schemas, catalog definitions, documentation,
@@ -39,8 +39,8 @@ granted under this license. Separate paid Commercial License Agreements may be
 made available by the copyright holder in the future.
 
 To inquire about future commercial licensing, contact:
-  Name:  [YOUR NAME OR LEGAL ENTITY]
-  Email: [YOUR CONTACT EMAIL]
+  Name:  M. Kalyan Sai Prasad
+  Email: kalyanthefixer@outlook.com
 
 5. THIRD-PARTY OPEN-SOURCE COMPONENTS
 Third-party libraries used by AssetForge (such as NumPy, Pydantic, Typer, Rich,
