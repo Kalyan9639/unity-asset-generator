@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "name": "stone_altar_pedestal",
+  "seed": 108,
+  "uv_mode": "unique_atlas",
+  "texture_size": 1024,
+  "padding_px": 12,
+  "collider": "compound_boxes",
+  "ao_rays": 32,
+  "nodes": [
+    { "id": "plinth_raw", "type": "prim.box", "params": { "size": [0.76, 0.16, 0.76], "base_at_zero": true } },
+    { "id": "plinth_bev", "type": "topo.bevel", "params": { "width": 0.025, "segments": 2, "angle_min_deg": 45.0 } },
+    { "id": "plinth_cut_cyl", "type": "prim.cylinder", "params": { "radius": 0.22, "height": 0.30, "segments": 20, "base_at_zero": true } },
+    { "id": "plinth_cut_move", "type": "xform.trs", "params": { "translate": [0.0, 0.09, 0.0] } },
+    { "id": "plinth_bool", "type": "boolean.op", "params": { "op": "difference" } },
+    { "id": "p_plinth", "type": "scene.part", "params": { "name": "stone_plinth", "material": "stone", "role": "base" } },
+
+    { "id": "col_lathe", "type": "prim.lathe", "params": {
+      "profile": [[0.24, 0.0], [0.22, 0.06], [0.16, 0.14], [0.15, 0.56], [0.19, 0.64], [0.26, 0.70]],
+      "segments": 24,
+      "cap_top": true,
+      "cap_bottom": true
+    }},
+    { "id": "p_col", "type": "scene.part", "params": { "name": "fluted_column", "material": "stone", "role": "body", "translate": [0.0, 0.12, 0.0], "smooth_angle_deg": 50.0 } },
+
+    { "id": "cap_raw", "type": "prim.box", "params": { "size": [0.64, 0.12, 0.64] } },
+    { "id": "cap_in", "type": "topo.inset", "params": { "direction": [0.0, 1.0, 0.0], "max_angle_deg": 20.0, "thickness": 0.08, "depth": -0.025 } },
+    { "id": "cap_bev", "type": "topo.bevel", "params": { "width": 0.015, "segments": 1, "angle_min_deg": 45.0 } },
+    { "id": "p_cap", "type": "scene.part", "params": { "name": "altar_capital", "material": "stone", "role": "top", "translate": [0.0, 0.87, 0.0] } },
+
+    { "id": "ring_metal", "type": "prim.torus", "params": { "major_radius": 0.195, "minor_radius": 0.016, "major_segments": 28, "minor_segments": 10 } },
+    { "id": "p_ring", "type": "scene.part", "params": { "name": "iron_collar", "material": "metal", "role": "hardware", "translate": [0.0, 0.72, 0.0], "smooth_angle_deg": 65.0 } },
+
+    { "id": "arch_handle", "type": "curve.sweep", "params": {
+      "curve_type": "catmull_rom",
+      "points": [[0.0, 0.0, 0.0], [0.09, 0.09, 0.0], [0.05, 0.24, 0.0], [0.0, 0.30, 0.0]],
+      "radius": 0.018,
+      "radial_segments": 10,
+      "samples": 16
+    }},
+    { "id": "ribs_rad", "type": "dist.array_radial", "params": { "count": 4, "radius": 0.16, "start_angle_deg": 45.0 } },
+    { "id": "p_ribs", "type": "scene.part", "params": { "name": "brazier_ribs", "material": "metal", "role": "hardware", "translate": [0.0, 0.92, 0.0], "smooth_angle_deg": 60.0 } },
+
+    { "id": "bowl_lathe", "type": "prim.lathe", "params": {
+      "profile": [[0.01, 0.0], [0.16, 0.01], [0.22, 0.06], [0.24, 0.11], [0.21, 0.11], [0.18, 0.07], [0.01, 0.03]],
+      "segments": 24,
+      "cap_top": false,
+      "cap_bottom": true
+    }},
+    { "id": "p_bowl", "type": "scene.part", "params": { "name": "brazier_bowl", "material": "metal", "role": "hardware", "translate": [0.0, 0.92, 0.0], "smooth_angle_deg": 55.0 } },
+
+    { "id": "out", "type": "scene.output", "params": { "name": "stone_altar_pedestal", "collider": "compound_boxes" } }
+  ],
+  "edges": [
+    { "from": "plinth_raw:mesh", "to": "plinth_bev:mesh" },
+    { "from": "plinth_cut_cyl:mesh", "to": "plinth_cut_move:mesh" },
+    { "from": "plinth_bev:mesh", "to": "plinth_bool:a" },
+    { "from": "plinth_cut_move:mesh", "to": "plinth_bool:b" },
+    { "from": "plinth_bool:mesh", "to": "p_plinth:mesh" },
+    { "from": "col_lathe:mesh", "to": "p_col:mesh" },
+    { "from": "cap_raw:mesh", "to": "cap_in:mesh" },
+    { "from": "cap_in:mesh", "to": "cap_bev:mesh" },
+    { "from": "cap_bev:mesh", "to": "p_cap:mesh" },
+    { "from": "ring_metal:mesh", "to": "p_ring:mesh" },
+    { "from": "arch_handle:mesh", "to": "ribs_rad:mesh" },
+    { "from": "ribs_rad:mesh", "to": "p_ribs:mesh" },
+    { "from": "bowl_lathe:mesh", "to": "p_bowl:mesh" },
+    { "from": "p_plinth:part", "to": "out:parts" },
+    { "from": "p_col:part", "to": "out:parts" },
+    { "from": "p_cap:part", "to": "out:parts" },
+    { "from": "p_ring:part", "to": "out:parts" },
+    { "from": "p_ribs:part", "to": "out:parts" },
+    { "from": "p_bowl:part", "to": "out:parts" }
+  ],
+  "materials": {
+    "stone": { "preset": "stone", "params": { "wear_amount": 0.5, "dirt_amount": 0.45 } },
+    "metal": { "preset": "rusted_metal", "params": { "wear_amount": 0.6, "dirt_amount": 0.35 } }
+  }
+}

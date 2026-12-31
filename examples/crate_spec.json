@@ -1,0 +1,12 @@
+{
+  "prop": "crate",
+  "name": "harbor_crate",
+  "width_m": 0.9,
+  "height_m": 0.78,
+  "depth_m": 0.85,
+  "frame_style": "full_frame",
+  "lid": "closed",
+  "body_material": "aged_wood",
+  "band_material": "rusted_metal",
+  "seed": 42
+}
