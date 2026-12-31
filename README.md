@@ -53,31 +53,6 @@ uv run assetforge view ./showcase_v2/alpine_terrain/alpine_terrain.glb
 
 ---
 
-## Core Architecture (v2.0)
-
-1. **Core Runtime (`src/assetforge/core/`):**
-   - Standalone PCG32 RNG with hash-keyed named sub-streams.
-   - Versioned JSON `AssetGraph` IR (`schema_version: "2.0"` with transparent `1.0 → 2.0` auto-upgrade) supporting reusable **`subgraphs`**, `graph.call`, and bounded **`graph.repeat`** (`1..64` iterations with safe AST `$var` parameter expressions).
-   - First-class `SocketType` dataflow (`MESH`, `CURVE`, `PROFILE2D`, `FIELD`, `POINT_CLOUD`, `HEIGHTFIELD`, `SDF_VOLUME`, `INSTANCE`, `PART`, `SCENE`).
-   - Lazy domain-evaluated `Field` AST (`position`, `normal`, `slope`, `noise3d`, `ridged`, `voronoi`, `distance`, `math`, `mix`, `smoothstep`, `map_range`, `ramp`, `compare`) and pull-based topological `Cooker` with cycle detection, dead-branch pruning, content-hash caching, and `cook_trace.json`.
-2. **General Geometry, Vegetation, Terrain & Architecture Kernel (`src/assetforge/geometry/`):**
-   - **Topology (`topology_ops.py`, `curves.py`, `decimate.py`):** Partial-manifold `BoundVert`/`VMesh` `bevel_edges` with local per-edge clamping (watertight on concave L-corners and partial edge selections), `solidify`, `loft_profiles`, `bridge_edge_loops`, `smooth_laplacian`, tapered arbitrary-profile sweeps (`curve.profile_2d` + `curve.sweep`), watertight CSG booleans via Apache-2.0 `manifold3d`, and Garland-Heckbert seam-preserving QEM LOD decimation (`topo.decimate_lod`).
-   - **Composable Implicit SDFs (`implicit_ops.py`):** Composable `SDFVolume` AST (`sdf.sphere`, `sdf.box`, `sdf.capsule`, `sdf.torus`, `sdf.cylinder`, `sdf.plane`, `sdf.op` union/diff/intersect + smooth variants, `sdf.displace`, `sdf.transform`) extracted via **Hermite 3×3 QEF Dual Contouring** (`sdf.to_mesh`) or Marching Tetrahedra.
-   - **Vegetation (`vegetation.py`):** Space Colonization (`oak`, `umbrella`, `dead_gnarled`) + Weber-Penn (`pine`) recursive branch skeletons, Murray's Law tapering + root flare, arc-length UV bark skinning (`lock_uv_rot`), and 3-vane arched foliage leaf-card geometry (`veg.leaf_card`).
-   - **Eroded Terrains (`terrain.py`, `erosion.wgsl`):** `HeightField` generator (`alpine`, `canyon`, `island`, `rolling_hills`), thermal talus slippage + hydraulic droplet erosion with flow accumulation map, watertight solid-skirt mesh conversion with `TEXCOORD_1` macro UVs, and **16-bit PNG heightmap + 4-biome RGBA splatmap** export.
-   - **CGA Architecture (`architecture.py`):** Roman & Gothic carved archways (`arch.arch_opening`), straight/spiral stairs (`arch.stairs`), gable/hip roofs (`arch.roof`), and multi-story facade-grammar buildings (`arch.building`).
-   - **Points & Colliders (`distribute_ops.py`, `colliders.py`):** Bridson Poisson-disk 2D, area-weighted face scattering, BVH raycast `points.snap_to_surface`, `inst.on_points`, and `box` / `compound_boxes` / `convex_hull` / `trimesh` / `heightfield` colliders.
-3. **Zero-Clobber UVs, GPU MRT Baking & Compiled `MaterialGraph` (`uv_ops.py`, `baking/`, `materials/`):**
-   - Connected-Component `smart_uv_project`, MIT **`xatlas`** (`xatlas==0.0.11`) conformal unwrapping (`uv_unwrapper="auto"` auto-repairs any intra-chart overlap), directional `lock_uv_rot`, and pixel-level `UV_SELF_OVERLAP` validation.
-   - **GPU MRT UV G-Buffer (`bake_gbuffer.wgsl`)** rendering `world_pos`, `world_normal`, `height`, `curvature`, `slope`, `flow_map`, and `part_id` directly on Intel UHD (`< 1 s` for 51,200 triangles @ `1024²`), paired with **WGSL Jump Flood Algorithm (`jfa_dilation.wgsl`)** for $O(\log R)$ island padding.
-   - **Compiled `MaterialGraph` ShaderGen (`materials/graph.py`, `wgsl_codegen.py`):** 28+ SSA shader ops compiled directly to fused WGSL compute shaders with bit-identical NumPy CPU fallback (`< 3/255` MAE). Strict material validation rejects typos/invalid graphs with CLI exit code `3`.
-4. **Catalog & Materials (`src/assetforge/library/`, `materials/presets_v2.py`):**
-   - **12 Catalog Props:** `crate`, `barrel`, `table`, `chair`, `chest`, `bookshelf`, `door`, `rock`, **`tree`**, **`terrain`**, **`lantern`**, **`building`**.
-   - **18 PBR Materials:** 10 classic tileable presets + 8 compiled `MaterialGraph` presets (`tree_bark`, `foliage_leaf_card`, `terrain_alpine`, `clear_glass`, `water_surface`, `glowing_crystal`, `gold_metal`, `brick_masonry`).
-   - **86 Registered DAG Nodes** & **10 Reusable Parts**.
-
----
-
 ## Unity (`glTFast`) & Web/JS Integration Notes
 
 - **Units & Axes:** Right-handed, **Y-up**, 1 unit = 1 meter, asset rests on `Y = 0` centered at `(0, 0, 0)`.
